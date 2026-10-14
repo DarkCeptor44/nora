@@ -1,4 +1,7 @@
-use crate::repo::{NORA_MAIN, NORA_OBJS};
+use crate::{
+    error::Result,
+    repo::{NORA_MAIN, NORA_OBJS},
+};
 use std::{
     fs::{create_dir_all, write},
     hash::Hasher,
@@ -12,7 +15,7 @@ pub fn hash_content(bytes: &[u8]) -> String {
     format!("{:016x}", hasher.finish())
 }
 
-pub fn store_object(repo_path: &Path, bytes: &[u8]) -> std::io::Result<String> {
+pub fn store_object(repo_path: &Path, bytes: &[u8]) -> Result<String> {
     let hash = hash_content(bytes);
     let obj_dir = repo_path.join(NORA_MAIN).join(NORA_OBJS);
     create_dir_all(&obj_dir)?;

@@ -1,6 +1,8 @@
 use crate::{
     cas::store_object,
+    error::{Error, Result},
     repo::{NORA_INDEX, NORA_MAIN},
+    status::load_gitignore,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::{from_str, to_string_pretty};
@@ -27,16 +29,16 @@ impl Index {
     ///
     /// ## Returns
     ///
-    /// * `std::io::Result<Index>` - The index
+    /// * `Result<Index, Error>` - The index
     ///
     /// ## Errors
     ///
-    /// * `std::io::Error` - If the index could not be loaded
-    pub fn load<P>(repo_path: P) -> std::io::Result<Self>
+    /// * `nora::Error` - If the index could not be loaded
+    pub fn load<P>(repo_path: P) -> Result<Self>
     where
         P: AsRef<Path>,
     {
-        fn inner(repo_path: &Path) -> std::io::Result<Index> {
+        fn inner(repo_path: &Path) -> Result<Index> {
             let index_path = repo_path.join(NORA_MAIN).join(NORA_INDEX);
             if !index_path.is_file() {
                 return Ok(Index::default());
@@ -59,12 +61,12 @@ impl Index {
     ///
     /// ## Errors
     ///
-    /// * `std::io::Error` - If the index could not be saved
-    pub fn save<P>(&self, repo_path: P) -> std::io::Result<()>
+    /// * `nora::Error` - If the index could not be saved
+    pub fn save<P>(&self, repo_path: P) -> Result<()>
     where
         P: AsRef<Path>,
     {
-        fn inner(index: &Index, repo_path: &Path) -> std::io::Result<()> {
+        fn inner(index: &Index, repo_path: &Path) -> Result<()> {
             let index_path = repo_path.join(NORA_MAIN).join(NORA_INDEX);
             let data = to_string_pretty(index)?;
 
@@ -99,12 +101,12 @@ pub struct IndexEntry {
 ///
 /// ## Returns
 ///
-/// * `std::io::Result<String>` - The hash of the file
+/// * `Result<String, Error>` - The hash of the file
 ///
 /// ## Errors
 ///
-/// * `std::io::Error` - If the file could not be added
-pub fn add_file<P, Q>(repo_path: P, file_path: Q) -> std::io::Result<String>
+/// * `nora::Error` - If the file could not be added
+pub fn add_file<P, Q>(repo_path: P, file_path: Q) -> Result<String>
 where
     P: AsRef<Path>,
     Q: AsRef<Path>,

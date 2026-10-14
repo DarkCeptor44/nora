@@ -1,6 +1,6 @@
+use crate::{Error, error::Result};
 use std::{
     fs::{create_dir_all, write},
-    io::{Error, ErrorKind},
     path::{Path, PathBuf},
 };
 
@@ -21,22 +21,19 @@ pub(crate) const NORA_REFS: &str = "refs";
 ///
 /// ## Returns
 ///
-/// * `std::io::Result<PathBuf>` - The path to the repository
+/// * `Result<PathBuf, Error>` - The path to the repository
 ///
 /// ## Errors
 ///
-/// * `std::io::Error` - If the repository could not be initialized
-pub fn init_repository<P>(repo_path: P) -> std::io::Result<PathBuf>
+/// * `nora::Error` - If the repository could not be initialized
+pub fn init_repository<P>(repo_path: P) -> Result<PathBuf>
 where
     P: AsRef<Path>,
 {
-    fn inner(repo_path: &Path) -> std::io::Result<PathBuf> {
+    fn inner(repo_path: &Path) -> Result<PathBuf> {
         let nora_dir = repo_path.join(NORA_MAIN);
         if nora_dir.is_dir() {
-            return Err(Error::new(
-                ErrorKind::AlreadyExists,
-                "Repository already initialized",
-            ));
+            return Err(Error::AlreadyInitialized(nora_dir));
         }
 
         create_dir_all(nora_dir.join(NORA_OBJS))?;

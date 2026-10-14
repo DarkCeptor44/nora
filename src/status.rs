@@ -1,5 +1,6 @@
 use crate::{
     cas::hash_content,
+    error::Result,
     index::Index,
     repo::{GIT_IGNORE, GIT_MAIN, NORA_MAIN},
 };
@@ -31,16 +32,16 @@ pub struct RepoStatus {
 ///
 /// ## Returns
 ///
-/// * `anyhow::Result<RepoStatus>` - The status of the repository
+/// * `Result<RepoStatus, Error>` - The status of the repository
 ///
 /// ## Errors
 ///
-/// * `anyhow::Error` - If the status could not be retrieved
-pub fn get_status<P>(repo_path: P) -> anyhow::Result<RepoStatus>
+/// * `nora::Error` - If the status could not be retrieved
+pub fn get_status<P>(repo_path: P) -> Result<RepoStatus>
 where
     P: AsRef<Path>,
 {
-    fn inner(repo_path: &Path) -> anyhow::Result<RepoStatus> {
+    fn inner(repo_path: &Path) -> Result<RepoStatus> {
         let index = Index::load(repo_path)?;
         let ignore_set = load_gitignore(repo_path)?;
 
@@ -75,7 +76,7 @@ where
     inner(repo_path.as_ref())
 }
 
-pub fn load_gitignore(repo_path: &Path) -> anyhow::Result<GlobSet> {
+pub fn load_gitignore(repo_path: &Path) -> Result<GlobSet> {
     let mut builder = GlobSetBuilder::new();
     let gitignore_path = repo_path.join(GIT_IGNORE);
 
@@ -123,7 +124,7 @@ pub fn scan_dir(
     untracked: &mut Vec<PathBuf>,
     modified: &mut Vec<PathBuf>,
     seen: &mut HashSet<String>,
-) -> std::io::Result<()> {
+) -> Result<()> {
     if !dir.is_dir() {
         return Ok(());
     }
