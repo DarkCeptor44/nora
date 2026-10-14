@@ -15,6 +15,7 @@ use std::{
     time::UNIX_EPOCH,
 };
 
+pub const GIT_MAIN: &str = ".git";
 pub(crate) const NORA_HEAD_FILE: &str = "HEAD";
 pub(crate) const NORA_HEADS: &str = "heads";
 pub(crate) const NORA_INDEX: &str = "index";
