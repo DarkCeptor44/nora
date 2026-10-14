@@ -32,16 +32,23 @@ impl Index {
     /// ## Errors
     ///
     /// * `std::io::Error` - If the index could not be loaded
-    pub fn load(repo_path: &Path) -> std::io::Result<Self> {
-        let index_path = repo_path.join(NORA_MAIN).join(NORA_INDEX);
-        if !index_path.is_file() {
-            return Ok(Self::default());
+    pub fn load<P>(repo_path: P) -> std::io::Result<Self>
+    where
+        P: AsRef<Path>,
+    {
+        fn inner(repo_path: &Path) -> std::io::Result<Index> {
+            let index_path = repo_path.join(NORA_MAIN).join(NORA_INDEX);
+            if !index_path.is_file() {
+                return Ok(Index::default());
+            }
+
+            let data = read_to_string(index_path)?;
+            let index: Index = from_str(&data).unwrap_or_default();
+
+            Ok(index)
         }
 
-        let data = read_to_string(index_path)?;
-        let index: Index = from_str(&data).unwrap_or_default();
-
-        Ok(index)
+        inner(repo_path.as_ref())
     }
 
     /// Saves the index to disk
@@ -53,13 +60,20 @@ impl Index {
     /// ## Errors
     ///
     /// * `std::io::Error` - If the index could not be saved
-    pub fn save(&self, repo_path: &Path) -> std::io::Result<()> {
-        let index_path = repo_path.join(NORA_MAIN).join(NORA_INDEX);
-        let data = to_string_pretty(self)?;
+    pub fn save<P>(&self, repo_path: P) -> std::io::Result<()>
+    where
+        P: AsRef<Path>,
+    {
+        fn inner(index: &Index, repo_path: &Path) -> std::io::Result<()> {
+            let index_path = repo_path.join(NORA_MAIN).join(NORA_INDEX);
+            let data = to_string_pretty(index)?;
 
-        write(index_path, data)?;
+            write(index_path, data)?;
 
-        Ok(())
+            Ok(())
+        }
+
+        inner(self, repo_path.as_ref())
     }
 }
 
