@@ -4,11 +4,12 @@ use crate::{
     repo::{NORA_INDEX, NORA_MAIN},
     status::load_gitignore,
 };
+use globset::GlobSet;
 use serde::{Deserialize, Serialize};
 use serde_json::{from_str, to_string_pretty};
 use std::{
     collections::HashMap,
-    fs::{metadata, read, read_to_string, write},
+    fs::{metadata, read, read_dir, read_to_string, write},
     path::{Path, PathBuf},
     time::UNIX_EPOCH,
 };
@@ -97,54 +98,100 @@ pub struct IndexEntry {
 /// ## Arguments
 ///
 /// * `repo_path` - The path to the repository
-/// * `file_path` - The path to the file
+/// * `entry_path` - The path to the file
 ///
 /// ## Returns
 ///
-/// * `Result<String, Error>` - The hash of the file
+/// * `Result<Vec<String>, Error>` - The hashes of the files added
 ///
 /// ## Errors
 ///
 /// * `nora::Error` - If the file could not be added
-pub fn add_file<P, Q>(repo_path: P, file_path: Q) -> Result<String>
+pub fn add_file<P, Q>(repo_path: P, entry_path: Q) -> Result<Vec<String>>
 where
     P: AsRef<Path>,
     Q: AsRef<Path>,
 {
-    fn inner(repo_path: &Path, file_path: &Path) -> Result<String> {
+    fn inner(repo_path: &Path, entry_path: &Path) -> Result<Vec<String>> {
         let ignore_set = load_gitignore(repo_path)?;
-        let relative_path = file_path
-            .strip_prefix(repo_path)
-            .unwrap_or(file_path)
-            .to_string_lossy();
+        let full_path = if entry_path.is_absolute() {
+            entry_path.to_path_buf()
+        } else {
+            repo_path.join(entry_path)
+        };
 
-        if ignore_set.is_match(&*relative_path) {
-            return Err(Error::Ignored((&*relative_path).into()));
+        let mut files = Vec::new();
+        if full_path.is_file() {
+            let rel_str = to_relative_slash(repo_path, &full_path);
+            if ignore_set.is_match(&rel_str) {
+                return Err(Error::Ignored(PathBuf::from(rel_str)));
+            }
+
+            files.push(full_path);
+        } else if full_path.is_dir() {
+            resolve_paths(&full_path, repo_path, &ignore_set, &mut files)?;
         }
 
-        let bytes = read(file_path)?;
-        let hash = store_object(repo_path, &bytes)?;
         let mut index = Index::load(repo_path)?;
+        let mut hashes = Vec::new();
 
-        let metadata = metadata(file_path)?;
-        let modified_time = metadata
-            .modified()?
-            .duration_since(UNIX_EPOCH)
-            .unwrap_or_default()
-            .as_secs();
+        for file_path in files {
+            let rel_str = to_relative_slash(repo_path, &file_path);
+            let bytes = read(&file_path)?;
+            let hash = store_object(repo_path, &bytes)?;
 
-        index.entries.insert(
-            relative_path.to_string(),
-            IndexEntry {
-                path: PathBuf::from(&*relative_path),
-                hash: hash.clone(),
-                modified_time,
-            },
-        );
+            let metadata = metadata(&file_path)?;
+            let modified_time = metadata
+                .modified()?
+                .duration_since(UNIX_EPOCH)
+                .unwrap_or_default()
+                .as_secs();
+
+            index.entries.insert(
+                rel_str.clone(),
+                IndexEntry {
+                    path: PathBuf::from(&*rel_str),
+                    hash: hash.clone(),
+                    modified_time,
+                },
+            );
+            hashes.push(hash);
+        }
+
         index.save(repo_path)?;
 
-        Ok(hash)
+        Ok(hashes)
     }
 
-    inner(repo_path.as_ref(), file_path.as_ref())
+    inner(repo_path.as_ref(), entry_path.as_ref())
+}
+
+fn resolve_paths(
+    dir: &Path,
+    repo_path: &Path,
+    ignore_set: &GlobSet,
+    files: &mut Vec<PathBuf>,
+) -> Result<()> {
+    for entry in read_dir(dir)? {
+        let entry = entry?;
+        let path = entry.path();
+        let rel_str = to_relative_slash(repo_path, &path);
+
+        if ignore_set.is_match(&rel_str) {
+            continue;
+        }
+
+        if path.is_dir() {
+            resolve_paths(&path, repo_path, ignore_set, files)?;
+        } else if path.is_file() {
+            files.push(path);
+        }
+    }
+
+    Ok(())
+}
+
+fn to_relative_slash(repo_path: &Path, file_path: &Path) -> String {
+    let rel = file_path.strip_prefix(repo_path).unwrap_or(file_path);
+    rel.to_string_lossy().replace('\\', "/")
 }

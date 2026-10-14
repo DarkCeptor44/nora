@@ -60,7 +60,13 @@ fn main_impl() -> Result<()> {
 
 fn handle_add(file_path: &Path) -> Result<()> {
     let current_dir = current_dir()?;
-    add_file(&current_dir, file_path)?;
+    let hashes = add_file(&current_dir, file_path)?;
+
+    println!("Added files to index:");
+    for hash in hashes {
+        println!("  {hash}");
+    }
+    println!();
 
     Ok(())
 }
