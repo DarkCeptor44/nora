@@ -1,0 +1,16 @@
+[package]
+name = "nora"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+clap = { workspace = true, features = ["derive"] }
+colored.workspace = true
+nora-core.workspace = true
+
+[[bin]]
+name = "nora"
+path = "src/main.rs"
+doc = false
