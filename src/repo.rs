@@ -4,6 +4,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
+pub(crate) const GIT_IGNORE: &str = ".gitignore";
 pub(crate) const GIT_MAIN: &str = ".git";
 pub(crate) const NORA_HEAD_FILE: &str = "HEAD";
 pub(crate) const NORA_HEADS: &str = "heads";
