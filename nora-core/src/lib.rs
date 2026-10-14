@@ -4,5 +4,46 @@
 pub(crate) mod cas;
 pub mod model;
 
-pub const NORA_PATH_MAIN: &str = ".nora";
-pub const NORA_PATH_OBJS: &str = "objects";
+use crate::{
+    cas::store_object,
+    model::{Index, IndexEntry},
+};
+use std::{
+    fs::{metadata, read},
+    path::{Path, PathBuf},
+    time::UNIX_EPOCH,
+};
+
+pub(crate) const NORA_INDEX: &str = "index";
+pub(crate) const NORA_MAIN: &str = ".nora";
+pub(crate) const NORA_OBJS: &str = "objects";
+
+pub fn add_file(repo_path: &Path, file_path: &Path) -> std::io::Result<String> {
+    let bytes = read(file_path)?;
+    let hash = store_object(repo_path, &bytes)?;
+    let mut index = Index::load(repo_path)?;
+    let relative_path = file_path
+        .strip_prefix(repo_path)
+        .unwrap_or(file_path)
+        .to_string_lossy()
+        .into_owned();
+
+    let metadata = metadata(file_path)?;
+    let modified_time = metadata
+        .modified()?
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_secs();
+
+    index.entries.insert(
+        relative_path.clone(),
+        IndexEntry {
+            path: PathBuf::from(relative_path),
+            hash: hash.clone(),
+            modified_time,
+        },
+    );
+    index.save(repo_path)?;
+
+    Ok(hash)
+}
