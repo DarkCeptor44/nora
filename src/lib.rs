@@ -3,7 +3,22 @@
 
 //! # Nora
 //!
-//! A lightweight, synchronous local version control system engine written in Rust.
+//! A lightweight, synchronous local version control system engine written in Rust (a "toy Git"). It provides a simple, easy-to-use API for working with codebase tracking and version control. It does not rely on Git, but it does read `.gitignore` files instead of `.noraignore`. The entire project is also meant to resemble Git, such as CAS (Content Addressable Storage), Commit, and Tree objects. Where Nora differs from Git is that it uses JSON for the index for simplicity, and it doesn't compress the objects or store them in sub-directories with extra headers, etc, for inspectability.
+//!
+//! ## Installation
+//!
+//! You can add Nora to your project by adding the following to your `Cargo.toml`:
+//!
+//! ```toml
+//! [dependencies]
+//! nora = { version = "0.1.0", default_features = false }
+//! ```
+//!
+//! Or through cargo:
+//!
+//! ```bash
+//! cargo add nora --no-default-features
+//! ```
 
 pub(crate) mod cas;
 pub(crate) mod error;
