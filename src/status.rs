@@ -135,10 +135,9 @@ pub fn scan_dir(
         let rel_path = path
             .strip_prefix(repo_path)
             .unwrap_or(&path)
-            .to_string_lossy()
-            .into_owned();
+            .to_string_lossy();
 
-        if ignore_set.is_match(&rel_path) {
+        if ignore_set.is_match(&*rel_path) {
             continue;
         }
 
@@ -147,17 +146,17 @@ pub fn scan_dir(
                 &path, repo_path, index, ignore_set, untracked, modified, seen,
             )?;
         } else if path.is_file() {
-            seen.insert(rel_path.clone());
+            seen.insert(rel_path.to_string());
 
-            if let Some(index_entry) = index.entries.get(&rel_path) {
+            if let Some(index_entry) = index.entries.get(&*rel_path) {
                 let bytes = read(&path)?;
                 let current_hash = hash_content(&bytes);
 
                 if current_hash != index_entry.hash {
-                    modified.push(PathBuf::from(rel_path));
+                    modified.push(PathBuf::from(&*rel_path));
                 }
             } else {
-                untracked.push(PathBuf::from(rel_path));
+                untracked.push(PathBuf::from(&*rel_path));
             }
         }
     }

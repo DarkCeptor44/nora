@@ -17,6 +17,10 @@ pub enum Error {
     #[error("Glob error: {0}")]
     GlobSet(#[from] globset::Error),
 
+    /// Path is ignored
+    #[error("Path `{0}` is ignored")]
+    Ignored(PathBuf),
+
     /// `std::io` IO error
     #[error("IO error: {0}")]
     IO(#[from] std::io::Error),

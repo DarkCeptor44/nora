@@ -111,15 +111,20 @@ where
     P: AsRef<Path>,
     Q: AsRef<Path>,
 {
-    fn inner(repo_path: &Path, file_path: &Path) -> std::io::Result<String> {
-        let bytes = read(file_path)?;
-        let hash = store_object(repo_path, &bytes)?;
-        let mut index = Index::load(repo_path)?;
+    fn inner(repo_path: &Path, file_path: &Path) -> Result<String> {
+        let ignore_set = load_gitignore(repo_path)?;
         let relative_path = file_path
             .strip_prefix(repo_path)
             .unwrap_or(file_path)
-            .to_string_lossy()
-            .into_owned();
+            .to_string_lossy();
+
+        if ignore_set.is_match(&*relative_path) {
+            return Err(Error::Ignored((&*relative_path).into()));
+        }
+
+        let bytes = read(file_path)?;
+        let hash = store_object(repo_path, &bytes)?;
+        let mut index = Index::load(repo_path)?;
 
         let metadata = metadata(file_path)?;
         let modified_time = metadata
@@ -129,9 +134,9 @@ where
             .as_secs();
 
         index.entries.insert(
-            relative_path.clone(),
+            relative_path.to_string(),
             IndexEntry {
-                path: PathBuf::from(relative_path),
+                path: PathBuf::from(&*relative_path),
                 hash: hash.clone(),
                 modified_time,
             },
