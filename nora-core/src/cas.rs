@@ -1,4 +1,4 @@
-use crate::{NORA_MAIN, NORA_OBJS};
+use crate::repo::{NORA_MAIN, NORA_OBJS};
 use std::{
     fs::{create_dir_all, write},
     hash::Hasher,

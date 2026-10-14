@@ -3,7 +3,7 @@
 use anyhow::Result;
 use clap::{Parser, Subcommand};
 use colored::Colorize;
-use nora_core::{NORA_MAIN, add_file, init_repository, model::get_status};
+use nora_core::{add_file, get_status, init_repository};
 use std::{
     env::current_dir,
     path::{Path, PathBuf},
@@ -67,13 +67,13 @@ fn handle_add(file_path: &Path) -> Result<()> {
 
 fn handle_init() -> Result<()> {
     let current_dir = current_dir()?;
-    init_repository(&current_dir)?;
+    let nora_dir = init_repository(&current_dir)?;
 
     println!(
         "{}",
         format!(
             "Initialized empty nora repository in {}",
-            current_dir.join(NORA_MAIN).display()
+            nora_dir.display()
         )
         .green()
     );
