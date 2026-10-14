@@ -1,18 +1,27 @@
-[workspace]
-resolver = "3"
-members = ["nora", "nora-core"]
-
-[workspace.package]
+[package]
+name = "nora"
+description = "Toy Version Control System"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 
-[workspace.dependencies]
-anyhow = "1.0.104"
-chrono = "0.4.45"
-clap = "4.6.7"
-colored = "3.1.1"
-nora-core = { version = "0.1.0", path = "./nora-core" }
-serde = "1.0.229"
+[dependencies]
+# lib
+chrono = { version = "0.4.45", features = ["serde"] }
+serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
 twox-hash = "2.1.5"
+
+# cli
+anyhow = { version = "1.0.104", optional = true }
+clap = { version = "4.6.7", features = ["derive"], optional = true }
+colored = { version = "3.1.1", optional = true }
+
+[features]
+default = []
+cli = ["dep:anyhow", "dep:clap", "dep:colored"]
+
+[[bin]]
+name = "nora"
+path = "src/main.rs"
+required-features = ["cli"]

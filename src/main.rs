@@ -3,7 +3,7 @@
 use anyhow::Result;
 use clap::{Parser, Subcommand};
 use colored::Colorize;
-use nora_core::{add_file, get_status, init_repository};
+use nora::{add_file, get_status, init_repository};
 use std::{
     env::current_dir,
     path::{Path, PathBuf},
