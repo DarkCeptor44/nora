@@ -1,7 +1,7 @@
 use crate::{
     cas::hash_content,
     error::Result,
-    index::Index,
+    index::{Index, to_relative_slash},
     repo::{GIT_IGNORE, GIT_MAIN, NORA_MAIN},
 };
 use globset::{Glob, GlobSet, GlobSetBuilder};
@@ -132,12 +132,9 @@ pub fn scan_dir(
     for entry in read_dir(dir)? {
         let entry = entry?;
         let path = entry.path();
-        let rel_path = path
-            .strip_prefix(repo_path)
-            .unwrap_or(&path)
-            .to_string_lossy();
+        let rel_str = to_relative_slash(repo_path, &path);
 
-        if ignore_set.is_match(&*rel_path) {
+        if ignore_set.is_match(&rel_str) {
             continue;
         }
 
@@ -146,17 +143,17 @@ pub fn scan_dir(
                 &path, repo_path, index, ignore_set, untracked, modified, seen,
             )?;
         } else if path.is_file() {
-            seen.insert(rel_path.to_string());
+            seen.insert(rel_str.clone());
 
-            if let Some(index_entry) = index.entries.get(&*rel_path) {
+            if let Some(index_entry) = index.entries.get(&rel_str) {
                 let bytes = read(&path)?;
                 let current_hash = hash_content(&bytes);
 
                 if current_hash != index_entry.hash {
-                    modified.push(PathBuf::from(&*rel_path));
+                    modified.push(PathBuf::from(&rel_str));
                 }
             } else {
-                untracked.push(PathBuf::from(&*rel_path));
+                untracked.push(PathBuf::from(&rel_str));
             }
         }
     }

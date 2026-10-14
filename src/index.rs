@@ -166,7 +166,7 @@ where
     inner(repo_path.as_ref(), entry_path.as_ref())
 }
 
-fn resolve_paths(
+pub fn resolve_paths(
     dir: &Path,
     repo_path: &Path,
     ignore_set: &GlobSet,
@@ -191,7 +191,7 @@ fn resolve_paths(
     Ok(())
 }
 
-fn to_relative_slash(repo_path: &Path, file_path: &Path) -> String {
+pub fn to_relative_slash(repo_path: &Path, file_path: &Path) -> String {
     let rel = file_path.strip_prefix(repo_path).unwrap_or(file_path);
     rel.to_string_lossy().replace('\\', "/")
 }
