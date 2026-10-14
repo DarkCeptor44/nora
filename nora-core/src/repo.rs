@@ -12,6 +12,19 @@ pub(crate) const NORA_MAIN: &str = ".nora";
 pub(crate) const NORA_OBJS: &str = "objects";
 pub(crate) const NORA_REFS: &str = "refs";
 
+/// Initializes a repository
+///
+/// ## Arguments
+///
+/// * `repo_path` - The path to the repository
+///
+/// ## Returns
+///
+/// * `std::io::Result<PathBuf>` - The path to the repository
+///
+/// ## Errors
+///
+/// * `std::io::Error` - If the repository could not be initialized
 pub fn init_repository(repo_path: &Path) -> std::io::Result<PathBuf> {
     let nora_dir = repo_path.join(NORA_MAIN);
     if nora_dir.is_dir() {

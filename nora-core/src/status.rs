@@ -9,13 +9,32 @@ use std::{
     path::{Path, PathBuf},
 };
 
+/// The status of a repository
 #[derive(Debug)]
 pub struct RepoStatus {
+    /// Untracked files
     pub untracked: Vec<PathBuf>,
+
+    /// Modified files
     pub modified: Vec<PathBuf>,
+
+    /// Deleted files
     pub deleted: Vec<PathBuf>,
 }
 
+/// Gets the status of a repository
+///
+/// ## Arguments
+///
+/// * `repo_path` - The path to the repository
+///
+/// ## Returns
+///
+/// * `std::io::Result<RepoStatus>` - The status of the repository
+///
+/// ## Errors
+///
+/// * `std::io::Error` - If the status could not be retrieved
 pub fn get_status(repo_path: &Path) -> std::io::Result<RepoStatus> {
     let index = Index::load(repo_path)?;
     let mut untracked = Vec::new();

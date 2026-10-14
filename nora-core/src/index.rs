@@ -11,12 +11,27 @@ use std::{
     time::UNIX_EPOCH,
 };
 
+/// An in-memory representation of the index
 #[derive(Debug, Default, Clone, Serialize, Deserialize)]
 pub struct Index {
+    /// The files in the index
     pub entries: HashMap<String, IndexEntry>,
 }
 
 impl Index {
+    /// Loads the index from disk
+    ///
+    /// ## Arguments
+    ///
+    /// * `repo_path` - The path to the repository
+    ///
+    /// ## Returns
+    ///
+    /// * `std::io::Result<Index>` - The index
+    ///
+    /// ## Errors
+    ///
+    /// * `std::io::Error` - If the index could not be loaded
     pub fn load(repo_path: &Path) -> std::io::Result<Self> {
         let index_path = repo_path.join(NORA_MAIN).join(NORA_INDEX);
         if !index_path.is_file() {
@@ -29,6 +44,15 @@ impl Index {
         Ok(index)
     }
 
+    /// Saves the index to disk
+    ///
+    /// ## Arguments
+    ///
+    /// * `repo_path` - The path to the repository
+    ///
+    /// ## Errors
+    ///
+    /// * `std::io::Error` - If the index could not be saved
     pub fn save(&self, repo_path: &Path) -> std::io::Result<()> {
         let index_path = repo_path.join(NORA_MAIN).join(NORA_INDEX);
         let data = to_string_pretty(self)?;
@@ -39,13 +63,33 @@ impl Index {
     }
 }
 
+/// An entry in the index
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct IndexEntry {
+    /// The path to the file
     pub path: PathBuf,
+
+    /// The hash of the file
     pub hash: String,
+
+    /// The modified time of the file
     pub modified_time: u64,
 }
 
+/// Adds a file to the index
+///
+/// ## Arguments
+///
+/// * `repo_path` - The path to the repository
+/// * `file_path` - The path to the file
+///
+/// ## Returns
+///
+/// * `std::io::Result<String>` - The hash of the file
+///
+/// ## Errors
+///
+/// * `std::io::Error` - If the file could not be added
 pub fn add_file(repo_path: &Path, file_path: &Path) -> std::io::Result<String> {
     let bytes = read(file_path)?;
     let hash = store_object(repo_path, &bytes)?;
