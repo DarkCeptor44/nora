@@ -3,7 +3,7 @@
 
 //! # Nora
 //!
-//! A simple version control system written to understand how something like Git works.
+//! A lightweight, synchronous local version control system engine written in Rust.
 
 pub(crate) mod cas;
 pub(crate) mod index;
