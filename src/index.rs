@@ -90,32 +90,40 @@ pub struct IndexEntry {
 /// ## Errors
 ///
 /// * `std::io::Error` - If the file could not be added
-pub fn add_file(repo_path: &Path, file_path: &Path) -> std::io::Result<String> {
-    let bytes = read(file_path)?;
-    let hash = store_object(repo_path, &bytes)?;
-    let mut index = Index::load(repo_path)?;
-    let relative_path = file_path
-        .strip_prefix(repo_path)
-        .unwrap_or(file_path)
-        .to_string_lossy()
-        .into_owned();
+pub fn add_file<P, Q>(repo_path: P, file_path: Q) -> std::io::Result<String>
+where
+    P: AsRef<Path>,
+    Q: AsRef<Path>,
+{
+    fn inner(repo_path: &Path, file_path: &Path) -> std::io::Result<String> {
+        let bytes = read(file_path)?;
+        let hash = store_object(repo_path, &bytes)?;
+        let mut index = Index::load(repo_path)?;
+        let relative_path = file_path
+            .strip_prefix(repo_path)
+            .unwrap_or(file_path)
+            .to_string_lossy()
+            .into_owned();
 
-    let metadata = metadata(file_path)?;
-    let modified_time = metadata
-        .modified()?
-        .duration_since(UNIX_EPOCH)
-        .unwrap_or_default()
-        .as_secs();
+        let metadata = metadata(file_path)?;
+        let modified_time = metadata
+            .modified()?
+            .duration_since(UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_secs();
 
-    index.entries.insert(
-        relative_path.clone(),
-        IndexEntry {
-            path: PathBuf::from(relative_path),
-            hash: hash.clone(),
-            modified_time,
-        },
-    );
-    index.save(repo_path)?;
+        index.entries.insert(
+            relative_path.clone(),
+            IndexEntry {
+                path: PathBuf::from(relative_path),
+                hash: hash.clone(),
+                modified_time,
+            },
+        );
+        index.save(repo_path)?;
 
-    Ok(hash)
+        Ok(hash)
+    }
+
+    inner(repo_path.as_ref(), file_path.as_ref())
 }

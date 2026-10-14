@@ -35,33 +35,40 @@ pub struct RepoStatus {
 /// ## Errors
 ///
 /// * `std::io::Error` - If the status could not be retrieved
-pub fn get_status(repo_path: &Path) -> std::io::Result<RepoStatus> {
-    let index = Index::load(repo_path)?;
-    let mut untracked = Vec::new();
-    let mut modified = Vec::new();
-    let mut seen_in_workdir = HashSet::new();
+pub fn get_status<P>(repo_path: P) -> std::io::Result<RepoStatus>
+where
+    P: AsRef<Path>,
+{
+    fn inner(repo_path: &Path) -> std::io::Result<RepoStatus> {
+        let index = Index::load(repo_path)?;
+        let mut untracked = Vec::new();
+        let mut modified = Vec::new();
+        let mut seen_in_workdir = HashSet::new();
 
-    scan_dir(
-        repo_path,
-        repo_path,
-        &index,
-        &mut untracked,
-        &mut modified,
-        &mut seen_in_workdir,
-    )?;
+        scan_dir(
+            repo_path,
+            repo_path,
+            &index,
+            &mut untracked,
+            &mut modified,
+            &mut seen_in_workdir,
+        )?;
 
-    let mut deleted = Vec::new();
-    for rel_path in index.entries.keys() {
-        if !seen_in_workdir.contains(rel_path) {
-            deleted.push(PathBuf::from(rel_path));
+        let mut deleted = Vec::new();
+        for rel_path in index.entries.keys() {
+            if !seen_in_workdir.contains(rel_path) {
+                deleted.push(PathBuf::from(rel_path));
+            }
         }
+
+        Ok(RepoStatus {
+            untracked,
+            modified,
+            deleted,
+        })
     }
 
-    Ok(RepoStatus {
-        untracked,
-        modified,
-        deleted,
-    })
+    inner(repo_path.as_ref())
 }
 
 pub fn scan_dir(
