@@ -8,3 +8,6 @@ edition = "2024"
 rust-version = "1.85"
 
 [workspace.dependencies]
+chrono = "0.4.45"
+serde = "1.0.229"
+twox-hash = "2.1.5"
