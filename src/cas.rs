@@ -7,10 +7,10 @@ use std::{
     hash::Hasher,
     path::Path,
 };
-use twox_hash::XxHash64;
+use twox_hash::XxHash3_64;
 
 pub fn hash_content(bytes: &[u8]) -> String {
-    let mut hasher = XxHash64::with_seed(0);
+    let mut hasher = XxHash3_64::with_seed(0);
     hasher.write(bytes);
     format!("{:016x}", hasher.finish())
 }
