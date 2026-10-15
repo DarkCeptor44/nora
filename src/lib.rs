@@ -1,5 +1,9 @@
 #![forbid(unsafe_code)]
 #![warn(clippy::pedantic, missing_debug_implementations, missing_docs)]
+#![cfg_attr(
+    feature = "bench",
+    allow(missing_docs, clippy::must_use_candidate, clippy::missing_errors_doc)
+)]
 
 //! # Nora
 //!
@@ -20,12 +24,13 @@
 //! cargo add nora --no-default-features
 //! ```
 
-pub(crate) mod cas;
+declare_mod!(cas);
 pub(crate) mod error;
 pub(crate) mod index;
 pub(crate) mod objects;
 pub(crate) mod repo;
 pub(crate) mod status;
+pub(crate) mod test;
 
 pub use crate::{
     error::Error,
