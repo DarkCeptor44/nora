@@ -1,12 +1,15 @@
 use crate::{
+    Error,
     error::Result,
     repo::{NORA_MAIN, NORA_OBJS},
 };
 use std::{
-    fs::{create_dir_all, write},
+    fs::create_dir_all,
     hash::Hasher,
+    io::{Error as IOError, ErrorKind as IOErrorKind, Write},
     path::Path,
 };
+use tempfile::NamedTempFile;
 use twox_hash::XxHash3_64;
 
 pub fn hash_content(bytes: &[u8]) -> String {
@@ -21,8 +24,19 @@ pub fn store_object(repo_path: &Path, bytes: &[u8]) -> Result<String> {
     create_dir_all(&obj_dir)?;
 
     let obj_path = obj_dir.join(&hash);
+    let obj_path_parent = obj_path.parent().ok_or(Error::IO(IOError::new(
+        IOErrorKind::NotFound,
+        "parent directory not found",
+    )))?;
     if !obj_path.is_file() {
-        write(obj_path, bytes)?;
+        let mut file = NamedTempFile::new_in(obj_path_parent)?;
+        file.write_all(bytes)?;
+        file.flush()?;
+        match file.persist(&obj_path) {
+            Ok(_) => {}
+            Err(e) if e.error.kind() == IOErrorKind::AlreadyExists => {}
+            Err(e) => return Err(Error::IO(e.error)),
+        }
     }
 
     Ok(hash)
