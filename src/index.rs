@@ -82,7 +82,7 @@ impl Index {
 }
 
 /// An entry in the index
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct IndexEntry {
     /// The path to the file
