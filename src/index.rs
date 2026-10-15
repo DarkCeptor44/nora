@@ -16,6 +16,7 @@ use std::{
 
 /// An in-memory representation of the index
 #[derive(Debug, Default, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Index {
     /// The files in the index
     pub entries: HashMap<String, IndexEntry>,
@@ -82,6 +83,7 @@ impl Index {
 
 /// An entry in the index
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct IndexEntry {
     /// The path to the file
     pub path: PathBuf,
