@@ -41,6 +41,11 @@ path = "src/main.rs"
 required-features = ["cli"]
 
 [[bench]]
+name = "cas"
+harness = false
+required-features = ["bench"]
+
+[[bench]]
 name = "hash"
 harness = false
 required-features = ["bench"]
