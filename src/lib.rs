@@ -15,13 +15,13 @@
 //!
 //! ```toml
 //! [dependencies]
-//! nora = { version = "0.1.0", default_features = false }
+//! nora = { git = "https://github.com/DarkCeptor44/nora.git", branch = "master", default_features = false }
 //! ```
 //!
 //! Or through cargo:
 //!
 //! ```bash
-//! cargo add nora --no-default-features
+//! cargo add --git https://github.com/DarkCeptor44/nora.git --no-default-features
 //! ```
 
 declare_mod!(cas);

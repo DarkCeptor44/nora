@@ -12,11 +12,12 @@ To use it as a library, add `nora` as a dependency in your `Cargo.toml`:
 
 ```toml
 [dependencies]
-nora = { version = "0.1.0", default_features = false } # prevents pulling in CLI dependencies like clap for just library use
+nora = { git = "https://github.com/DarkCeptor44/nora.git", branch = "master", default_features = false }
+# `default_features = false` prevents pulling in CLI dependencies like clap for just library use
 ```
 
 Or through cargo:
 
 ```bash
-cargo add nora --no-default-features
+cargo add --git https://github.com/DarkCeptor44/nora.git --no-default-features
 ```
