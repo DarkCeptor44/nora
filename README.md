@@ -5,7 +5,7 @@ A lightweight, synchronous local version control system engine written in Rust (
 ## Installation
 
 ```bash
-cargo install nora
+cargo install --git https://github.com/DarkCeptor44/nora
 ```
 
 To use it as a library, add `nora` as a dependency in your `Cargo.toml`:
